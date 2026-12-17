@@ -116,16 +116,59 @@ button:hover {
   background: #2a2699;
 }
 
+.secondary {
+  border: 1px solid var(--control-line);
+  color: var(--accent);
+  background: var(--surface);
+}
+
+.secondary:hover {
+  background: #e2e1fb;
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+.form .actions button {
+  flex: 1 1 auto;
+}
+
 :focus-visible {
   outline: 3px solid #e0700a;
   outline-offset: 2px;
 }
 
 /* List */
-.message {
-  min-height: 1.5rem;
-  margin: 0.25rem 0 0.5rem;
+.list-header {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem 1rem;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.filter {
+  display: flex;
+  gap: 0.5rem;
+  align-items: center;
+}
+
+.filter label {
+  margin: 0;
+}
+
+.feedback {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem 1rem;
+  align-items: center;
+  min-height: 2.75rem;
+  margin: 0.5rem 0;
   color: var(--muted);
+  overflow-wrap: anywhere;
 }
 
 .empty {
@@ -137,6 +180,10 @@ button:hover {
 .empty-title {
   font-size: 1.25rem;
   font-weight: 700;
+}
+
+.empty button {
+  margin-top: 1rem;
 }
 
 .list {
@@ -166,8 +213,12 @@ button:hover {
   line-height: 1.3;
 }
 
-.dates {
+.dates,
+.item .actions {
   grid-column: 1 / -1;
+}
+
+.dates {
   color: var(--muted);
 }
 
