@@ -1,20 +1,31 @@
-import { useRef, useState, type FormEvent, type ReactNode } from "react";
+import { useEffect, useRef, useState, type FormEvent, type ReactNode } from "react";
 import { today } from "./dates";
-import { STATUSES, type ApplicationDraft, type Status } from "./types";
+import { STATUSES, type ApplicationDraft, type JobApplication, type Status } from "./types";
 import { validateDraft, type DraftErrors } from "./validation";
 
 type Props = {
-  onAdd: (draft: ApplicationDraft) => void;
+  /** The application being edited, or null when adding a new one */
+  editing: JobApplication | null;
+  onSave: (draft: ApplicationDraft) => void;
+  onCancel: () => void;
 };
 
 function emptyDraft(): ApplicationDraft {
   return { company: "", role: "", status: "Applied", appliedOn: today(), followUpOn: "" };
 }
 
-export function ApplicationForm({ onAdd }: Props) {
-  const [draft, setDraft] = useState(emptyDraft);
+export function ApplicationForm({ editing, onSave, onCancel }: Props) {
+  const [draft, setDraft] = useState<ApplicationDraft>(editing ?? emptyDraft);
   const [errors, setErrors] = useState<DraftErrors>({});
   const formRef = useRef<HTMLFormElement>(null);
+
+  // The form is a new component for each application (see the key in App),
+  // so this runs once when editing starts
+  useEffect(() => {
+    if (editing) {
+      focusField("company");
+    }
+  }, [editing]);
 
   function update(changes: Partial<ApplicationDraft>) {
     const next = { ...draft, ...changes };
@@ -47,9 +58,12 @@ export function ApplicationForm({ onAdd }: Props) {
       return;
     }
 
-    onAdd({ ...draft, company: draft.company.trim(), role: draft.role.trim() });
-    setDraft(emptyDraft());
-    focusField("company");
+    onSave({ ...draft, company: draft.company.trim(), role: draft.role.trim() });
+
+    if (!editing) {
+      setDraft(emptyDraft());
+      focusField("company");
+    }
   }
 
   /** Links an input to its error message for screen readers. */
@@ -62,7 +76,7 @@ export function ApplicationForm({ onAdd }: Props) {
 
   return (
     <form ref={formRef} className="form" onSubmit={handleSubmit} noValidate>
-      <h2>Add an application</h2>
+      <h2>{editing ? "Edit application" : "Add an application"}</h2>
 
       <Field name="company" label="Company" error={errors.company}>
         <input
@@ -123,7 +137,14 @@ export function ApplicationForm({ onAdd }: Props) {
         />
       </Field>
 
-      <button type="submit">Add application</button>
+      <div className="actions">
+        <button type="submit">{editing ? "Save changes" : "Add application"}</button>
+        {editing && (
+          <button type="button" className="secondary" onClick={onCancel}>
+            Cancel
+          </button>
+        )}
+      </div>
     </form>
   );
 }

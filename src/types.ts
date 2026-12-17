@@ -13,5 +13,8 @@ export type JobApplication = {
   followUpOn: string;
 };
 
+/** Which applications the list shows. */
+export type Filter = Status | "All";
+
 /** What the form collects. The id is added when it is saved. */
 export type ApplicationDraft = Omit<JobApplication, "id">;
