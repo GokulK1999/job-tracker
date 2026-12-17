@@ -54,11 +54,32 @@ header p {
 }
 
 main {
+  margin-top: 2.5rem;
+}
+
+.tracker {
   display: grid;
   grid-template-columns: 20rem minmax(0, 1fr);
   gap: 2.5rem;
   align-items: start;
-  margin-top: 2.5rem;
+}
+
+/* Something went wrong, with a way forward */
+.problem {
+  max-width: 42rem;
+  margin-bottom: 1.5rem;
+  padding: 1.25rem 1.5rem;
+  border: 2px solid var(--error);
+  border-radius: 0.75rem;
+  background: #fdeced;
+}
+
+.problem p {
+  margin-bottom: 1rem;
+}
+
+.problem h2 {
+  margin-bottom: 0.5rem;
 }
 
 /* Form */
@@ -214,12 +235,18 @@ button:hover {
 }
 
 .dates,
+.due,
 .item .actions {
   grid-column: 1 / -1;
 }
 
 .dates {
   color: var(--muted);
+}
+
+.due {
+  color: var(--error);
+  font-weight: 700;
 }
 
 .status {
@@ -255,8 +282,11 @@ button:hover {
   }
 
   main {
+    margin-top: 2rem;
+  }
+
+  .tracker {
     grid-template-columns: minmax(0, 1fr);
     gap: 2rem;
-    margin-top: 2rem;
   }
 }

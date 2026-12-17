@@ -1,15 +1,26 @@
 import { formatDate } from "./dates";
+import { getFollowUp, matchesFilter, sortApplications } from "./followUps";
 import type { Filter, JobApplication } from "./types";
 
 type Props = {
   applications: JobApplication[];
   filter: Filter;
+  today: string;
   onShowAll: () => void;
   onEdit: (application: JobApplication) => void;
   onDelete: (application: JobApplication) => void;
+  onFollowedUp: (application: JobApplication) => void;
 };
 
-export function ApplicationList({ applications, filter, onShowAll, onEdit, onDelete }: Props) {
+export function ApplicationList({
+  applications,
+  filter,
+  today,
+  onShowAll,
+  onEdit,
+  onDelete,
+  onFollowedUp,
+}: Props) {
   if (applications.length === 0) {
     return (
       <div className="empty">
@@ -19,13 +30,17 @@ export function ApplicationList({ applications, filter, onShowAll, onEdit, onDel
     );
   }
 
-  const visible = applications.filter(({ status }) => filter === "All" || status === filter);
+  const visible = applications.filter((item) => matchesFilter(item, filter, today));
 
   // Nothing saved and nothing matching are different, so they say different things
   if (visible.length === 0) {
     return (
       <div className="empty">
-        <p className="empty-title">No applications with the status {filter}</p>
+        <p className="empty-title">
+          {filter === "Due"
+            ? "No follow-ups due today or overdue"
+            : `No applications with the status ${filter}`}
+        </p>
         <p>Your other applications are hidden by the filter.</p>
         <button type="button" className="secondary" onClick={onShowAll}>
           Show all
@@ -34,13 +49,12 @@ export function ApplicationList({ applications, filter, onShowAll, onEdit, onDel
     );
   }
 
-  // toSorted returns a copy. sort would change the array held in state.
-  const newestFirst = visible.toSorted((a, b) => b.appliedOn.localeCompare(a.appliedOn));
-
   return (
     <ul className="list">
-      {newestFirst.map((application) => {
+      {sortApplications(visible, today).map((application) => {
         const name = `${application.role} at ${application.company}`;
+        const followUp = getFollowUp(application, today);
+        const due = followUp === "overdue" || followUp === "today";
 
         return (
           <li key={application.id} className="item">
@@ -53,9 +67,25 @@ export function ApplicationList({ applications, filter, onShowAll, onEdit, onDel
             </span>
             <p className="dates">
               Applied {formatDate(application.appliedOn)}
-              {application.followUpOn && `, follow up ${formatDate(application.followUpOn)}`}
+              {followUp === "later" && `, follow up ${formatDate(application.followUpOn)}`}
             </p>
+            {due && (
+              <p className="due">
+                {followUp === "today"
+                  ? "Follow up today"
+                  : `Follow-up overdue since ${formatDate(application.followUpOn)}`}
+              </p>
+            )}
             <div className="actions">
+              {due && (
+                <button
+                  type="button"
+                  aria-label={`Mark as followed up: ${name}`}
+                  onClick={() => onFollowedUp(application)}
+                >
+                  Mark as followed up
+                </button>
+              )}
               <button
                 type="button"
                 className="secondary"

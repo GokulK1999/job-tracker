@@ -13,8 +13,8 @@ export type JobApplication = {
   followUpOn: string;
 };
 
-/** Which applications the list shows. */
-export type Filter = Status | "All";
+/** Which applications the list shows. Due means a follow-up is due today or overdue. */
+export type Filter = Status | "All" | "Due";
 
 /** What the form collects. The id is added when it is saved. */
 export type ApplicationDraft = Omit<JobApplication, "id">;
