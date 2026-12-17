@@ -23,4 +23,6 @@ There are no environment variables.
 
 ## Status
 
-Work in progress. You can add, edit, delete and filter applications. They are saved in your browser.
+Work in progress. You can add, edit, delete and filter applications. They are saved in your browser. Follow-ups that are due today or overdue move to the top.
+
+Run the tests with `npm test`.
