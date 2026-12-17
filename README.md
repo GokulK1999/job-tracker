@@ -23,4 +23,4 @@ There are no environment variables.
 
 ## Status
 
-Work in progress. You can add applications and see them in a list. They are saved in your browser.
+Work in progress. You can add, edit, delete and filter applications. They are saved in your browser.
